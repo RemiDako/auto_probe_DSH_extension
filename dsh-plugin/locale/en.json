@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Raspberry Pi 5",
+    "description": "In a DSH session, open the right sidebar from the conversation header. Select Raspberry Pi 5, using the + button to open the guide if needed. The tab checks the configured bridge and reads the Pi’s hostname, model, uptime and LED state. Use Refresh to fetch new values; if the bridge allows writes, the LED switch changes the physical indicator. The DSH host contacts the configured bridge; the panel does not poll or send readings to the model. Disabling this bundle removes the panel and its controls without changing the LED’s current state.",
+    "detail": "docs/DETAIL.md"
+  }
+}
