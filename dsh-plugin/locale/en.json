@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Raspberry Pi 5",
-    "description": "In a DSH session, open the right sidebar from the conversation header. Select Raspberry Pi 5, using the + button to open the guide if needed. The tab checks the configured bridge and reads the Pi’s hostname, model, uptime and LED state. Use Refresh to fetch new values; if the bridge allows writes, the LED switch changes the physical indicator. The DSH host contacts the configured bridge; the panel does not poll or send readings to the model. Disabling this bundle removes the panel and its controls without changing the LED’s current state.",
+    "title": "Raspberry Pi 5 and flying probe",
+    "description": "In a DSH session, open the right sidebar from the conversation header and select Raspberry Pi 5; use the + button to open the guide if the entry is hidden. The upper part of the panel checks the configured bridge and reads the Pi's hostname, model, uptime and LED state. The lower part is the flying-probe section: it connects to the autoprobe desktop app on this computer, shows the board and schematic, lets you pick pads, preview and start measurements, inspect results, approve AI jobs and stop the machine. The flying-probe section refreshes jobs, selection and device state every 2.5 seconds; after pairing, it can act as the operator for actions autoprobe reserves for a person. The DSH host contacts the bridge and the local autoprobe app; the pairing token stays in the host process, is never written to disk and is never sent to the model. Disabling this bundle removes the whole panel and its controls.",
     "detail": "docs/DETAIL.md"
   }
 }

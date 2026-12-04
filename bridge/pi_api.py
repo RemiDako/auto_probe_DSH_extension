@@ -12,8 +12,12 @@ from typing import Protocol
 
 from fastapi import FastAPI, HTTPException
 
+from .device_api import create_device_router
 from .http_api import api_app
-from .models import HEALTH_PATH, LED_PATH, PING_PATH, STATUS_PATH, Health, LedState, LedUpdate, Ping, Status
+from .models import (
+    HEALTH_PATH, LED_PATH, PAD_SELECTION_PATH, PING_PATH, STATUS_PATH,
+    Health, LedState, LedUpdate, PadSelection, PadSelectionReceipt, Ping, Status,
+)
 from .settings import PiSettings
 
 
@@ -161,5 +165,13 @@ def create_app(
             return led.update(update.on)
         except LedFailure as exc:
             raise HTTPException(exc.status_code, exc.detail) from None
+
+    @app.post(PAD_SELECTION_PATH, response_model=PadSelectionReceipt)
+    def select_pad(selection: PadSelection) -> PadSelectionReceipt:
+        return PadSelectionReceipt(received=True, **selection.model_dump())
+
+    # autoprobe-device/1 lives in this same process and port, next to the
+    # bridge routes. It currently only records the target coordinates.
+    app.include_router(create_device_router())
 
     return app

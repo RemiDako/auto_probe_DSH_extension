@@ -6,7 +6,10 @@ from typing import TypeVar
 import httpx
 from pydantic import BaseModel, ValidationError
 
-from .models import LED_PATH, PING_PATH, STATUS_PATH, LedState, LedUpdate, Ping, Status
+from .models import (
+    LED_PATH, PAD_SELECTION_PATH, PING_PATH, STATUS_PATH,
+    LedState, LedUpdate, PadSelection, PadSelectionReceipt, Ping, Status,
+)
 from .settings import UpstreamSettings
 
 _MAX_RESPONSE_BYTES = 16 * 1024
@@ -50,14 +53,15 @@ class PiClient:
         self._deadline = timeout_seconds
 
     async def _request(
-        self, method: str, path: str, model: type[Document], update: LedUpdate | None = None
+        self, method: str, path: str, model: type[Document], body: BaseModel | None = None,
+        *, status_errors: dict[int, str] | None = None,
     ) -> Document:
         async def fetch() -> Document:
-            kwargs = {"json": update.model_dump()} if update is not None else {}
+            kwargs = {"json": body.model_dump()} if body is not None else {}
             async with self._client.stream(method, path, **kwargs) as response:
                 if response.status_code != 200:
-                    if update is not None and response.status_code in _WRITE_ERRORS:
-                        raise UpstreamError(response.status_code, _WRITE_ERRORS[response.status_code])
+                    if status_errors and response.status_code in status_errors:
+                        raise UpstreamError(response.status_code, status_errors[response.status_code])
                     raise UpstreamError(502, "Pi returned an unexpected HTTP status")
                 if (
                     response.headers.get("content-type", "").partition(";")[0].strip().lower()
@@ -65,12 +69,12 @@ class PiClient:
                     or response.headers.get("content-encoding", "identity").lower() != "identity"
                 ):
                     raise UpstreamError(502, "Pi returned an unexpected response format")
-                body = bytearray()
+                buffer = bytearray()
                 async for chunk in response.aiter_bytes():
-                    if len(body) + len(chunk) > _MAX_RESPONSE_BYTES:
+                    if len(buffer) + len(chunk) > _MAX_RESPONSE_BYTES:
                         raise UpstreamError(502, "Pi response exceeded the size limit")
-                    body.extend(chunk)
-                return model.model_validate_json(body)
+                    buffer.extend(chunk)
+                return model.model_validate_json(buffer)
 
         try:
             return await asyncio.wait_for(fetch(), timeout=self._deadline)
@@ -91,4 +95,10 @@ class PiClient:
         return await self._request("GET", LED_PATH, LedState)
 
     async def set_led(self, update: LedUpdate) -> LedState:
-        return await self._request("PUT", LED_PATH, LedState, update)
+        return await self._request("PUT", LED_PATH, LedState, update, status_errors=_WRITE_ERRORS)
+
+    async def select_pad(self, selection: PadSelection) -> PadSelectionReceipt:
+        receipt = await self._request("POST", PAD_SELECTION_PATH, PadSelectionReceipt, selection)
+        if (receipt.pad_id, receipt.x_mm, receipt.y_mm) != (selection.pad_id, selection.x_mm, selection.y_mm):
+            raise UpstreamError(502, "Pi acknowledged a different pad selection")
+        return receipt

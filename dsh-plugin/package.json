@@ -1,7 +1,7 @@
 {
   "name": "@local/dsh-pi5",
-  "version": "0.7.0",
-  "description": "Raspberry Pi 5 sidebar and read-only agent tools",
+  "version": "0.20.1",
+  "description": "Raspberry Pi 5 panel with an embedded autoprobe flying-probe section",
   "private": true,
   "type": "module",
   "exports": {
@@ -10,7 +10,7 @@
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "locale", "docs", "icon.svg"],
+  "files": ["index.js", "client.js", "autoprobe.js", "cordis.patch.yml", "locale", "docs", "icon.svg"],
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
     "client": {
